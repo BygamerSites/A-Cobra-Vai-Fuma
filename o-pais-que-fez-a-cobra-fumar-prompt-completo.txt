@@ -1,0 +1,59 @@
+PROMPT PARA OUTRA IA — O PAÍS QUE FEZ A COBRA FUMAR
+
+Quero que você continue e desenvolva o jogo já existente “O País que Fez a Cobra Fumar”. Não reinicialize o projeto, não crie outro projeto no lugar e não sobrescreva o repositório atual. Preserve o trabalho, a identidade, os arquivos, os modelos, os sons e as mecânicas já implementadas. Antes de alterar qualquer coisa, examine o repositório, entenda a arquitetura e faça um checkpoint seguro.
+
+CONCEITO E IDENTIDADE
+
+Crie um jogo de tiro curto, divertido e com identidade própria, inspirado na participação do Brasil na Segunda Guerra Mundial e na Força Expedicionária Brasileira (FEB). O nome é “O País que Fez a Cobra Fumar”. Quero uma apresentação de jogo de ação com visual 3D no estilo e na qualidade geral do jogo “Operação 0: Fim dos Tempos”, mas sem copiar sua identidade: este é outro jogo, com cenários, personagens, modelos, narrativa, áudio e conteúdo próprios, ligados à FEB e à guerra na Itália. Use a mesma tecnologia e uma receita de desenvolvimento compatível com o projeto de referência quando isso ajudar, mas mantenha este projeto separado e independente.
+
+HISTÓRIA E ABERTURA
+
+A campanha deve explicar, por meio de uma abertura/cutscene antes do menu principal, por que o Brasil entrou na guerra: ataques do Eixo a navios mercantes brasileiros e a decisão de enviar a FEB para lutar na Itália. Conte a história de forma curta, clara, respeitosa e envolvente, situando o jogador nas missões brasileiras, incluindo a campanha de Monte Castello. Se o vídeo de abertura de “Operação 0: Fim dos Tempos” e a vinheta “Bygamer Studios” estiverem disponíveis no repositório e houver autorização para reutilizá-los, aproveite-os no início, antes da tela inicial, conforme solicitado; caso contrário, não invente que foram incluídos nem procure copiar material sem acesso/autorização: implemente a abertura histórica usando os recursos existentes e deixe explícito o que falta para incorporar o vídeo original. Inclua opção para pular a abertura.
+
+MODOS DE JOGO
+
+Quero os modos planejados para o jogo: história solo; história local para dois jogadores; contra local para dois jogadores; Battle Royale (BR) local para dois jogadores; modo Zumbis; e BR de Zumbis. Reaproveite somente a arquitetura de modos que já exista no projeto de referência, adaptando-a ao jogo histórico. O jogo atual pode ter alguns modos ainda em desenvolvimento: não os marque como prontos se não forem realmente jogáveis. Priorize implementar primeiro um modo completo e estável, e depois expanda os demais sem quebrar o que já funciona.
+
+A campanha deve ter missões curtas relacionadas à história brasileira na guerra, mapas distintos apropriados às etapas da narrativa e objetivos claros. Os modos Contra, BR e Zumbis devem usar cenários adequados ao jogo e mapas próprios ou versões adaptadas dos mapas históricos. Para partidas locais, planeje tela dividida para exatamente dois jogadores se a tecnologia e a arquitetura existentes permitirem; mantenha os controles legíveis e a câmera de cada jogador isolada.
+
+BATTLE ROYALE E PARAQUEDAS
+
+No BR, os dois personagens devem iniciar a partida dentro de um avião/helicóptero de transporte, saltar e escolher onde cair na ilha. Inclua uma breve sequência de salto e paraquedas; cada jogador deve poder direcionar a queda e escolher um local de pouso. Mostre o mapa inteiro de forma simplificada ao escolher a área de queda. Enquanto o jogador desce, carregue/revele progressivamente o terreno e use neblina para esconder as partes distantes sem deixar o mapa inutilizável. O mapa deve ter área ampla, locais estratégicos para se esconder, casas e estruturas exploráveis.
+
+No BR comum, implemente uma zona segura que se fecha gradualmente e conduza os jogadores a se encontrarem. No BR de Zumbis, remova o gás/zona de fechamento, conforme solicitado. No modo BR do Contra, os jogadores começam sem armas e precisam procurar caixas; ao apertar F, podem interagir com uma caixa e pegar o armamento disponível. Mantenha essa interação simples e clara.
+
+ARMAS, EQUIPAMENTOS E COMBATE
+
+Inclua armas coerentes com a época e o cenário. Espalhe armas e itens em locais estratégicos e em caixas que possam ser abertas/interagidas. Acrescente bazucas, inclusive para tentar derrubar aviões inimigos; granadas explosivas; granadas de flash; e bombas de fumaça. Implemente efeitos e feedback visual/sonoro sem prejudicar a leitura do combate. O som das armas deve ser audível e equilibrado, sem ficar exageradamente alto. Inclua opções de áudio no jogo para ajustar música, efeitos sonoros e, se viável, volume geral, além de opção de silenciar.
+
+VEÍCULOS E MECÂNICAS DE PILOTAGEM
+
+Quero trechos em que o jogador pilote aeronaves e tanques. Já existe no projeto um modelo 3D de soldado da FEB com animação e um modelo GLB do caça P-47, além de mecânica arcade básica de voo; preserve-os e expanda a partir deles, em vez de gerar duplicatas ou reiniciar o trabalho. Faça o jogador poder embarcar, pilotar e desembarcar com controles simples, feedback de câmera e sons adequados. Inclua momentos em que aviões aparecem durante os combates e a possibilidade de combatê-los com bazucas. Adicione tanques históricos e uma missão/trecho de pilotagem de tanque quando compatível com a campanha. Sons de motor, disparo, aproximação, decolagem, pouso e embarque/desembarque devem acompanhar os veículos. Só inclua helicópteros ou carros quando fizerem sentido para este cenário e para a época.
+
+MAPAS, EXPLORAÇÃO E ESTRUTURAS
+
+Crie mapas grandes, históricos e jogáveis, com neblina/fog para controlar a distância de visão e manter desempenho. No mapa de queda do BR, apresente a ilha inteira de forma simplificada; depois carregue a área de jogo com a neblina ativa, sem esconder o minimapa ou os marcadores necessários. Marque objetivos/missões claramente no minimapa, usando amarelo para os objetivos. A tecla M deve abrir/fechar o mapa completo com objetivos e marcadores somente nos modos História Solo e Zumbis, sem interferir nos demais modos.
+
+Inclua casas antigas espalhadas pelos cenários, pontos de cobertura e esconderijos, caixas de armas, pistas/áreas de decolagem, aviões e tanques da época. Acrescente escadas para alcançar pontos altos. Alguns edifícios da cidade devem ter andares internos e aberturas/janelas que permitam entrar ou atirar de dentro, mas não é necessário tornar todos os prédios exploráveis. Preserve boa visibilidade e colisões justas. Não crie todos os prédios iguais: selecione poucos edifícios importantes para serem exploráveis e torne isso compreensível para o jogador.
+
+ÁUDIO E AMBIENTAÇÃO
+
+Inclua música no menu, trilha para a campanha e músicas/variações que combinem com cada ambiente e momento: exploração, combate tático e ação intensa. A música deve manter equilíbrio com falas, efeitos e tiros. Adicione efeitos sonoros para armas, passos, dano, interação, veículos, aviões, tanques, chuva ou clima quando presente e acontecimentos do cenário. Sons de entrada/saída de veículos devem indicar claramente a ação. Se houver uma cena de velório ou outra cena dramática na narrativa, use chuva e som de chuva somente se fizer sentido para essa cena. Sons de sirene ou ambientação urbana devem ser usados apenas quando combinarem com o mapa e com a história, sem importar cenários anacrônicos de outro jogo. Nunca deixe música de combate mascarar os tiros, falas ou avisos de missão.
+
+PLATAFORMAS, CONTROLES E EXPERIÊNCIA
+
+Mantenha suporte para computador e celular, com controles touch apropriados para jogar, mirar, atirar, interagir, saltar e pilotar. Também suporte teclado e mouse e gamepad quando já compatíveis com o projeto. Os controles devem indicar as teclas/gestos usados, inclusive M para mapa quando aplicável e F para interagir com caixas. Tela, HUD, minimapa, mapa, menus, configurações e mensagens devem caber em telas pequenas e ser legíveis. Inclua opções de qualidade gráfica e áudio se já houver base para elas; preserve acessibilidade, pausa e navegação por teclado/gamepad.
+
+DESEMPENHO, CARREGAMENTO E PUBLICAÇÃO
+
+O link público atual apresentou tela branca. Faça uma build de produção real para a web; não publique o index.html fonte do Vite apontando para /src/main.ts. O jogo usa Vite, Three.js, TypeScript e Rapier. O repositório GitHub é `BygamerSites/opaisquefezacobrafuma`, e o link público é `https://bygamersites.github.io/opaisquefezacobrafuma/`. O Pages precisa entregar os bundles gerados e os assets necessários sob o subdiretório do projeto. Use caminhos relativos/base-aware para scripts, vídeos, áudio e modelos. Inclua uma tela de carregamento visível imediatamente, uma barra/progresso durante a inicialização e uma mensagem de erro recuperável se scripts ou assets essenciais falharem. Não mostre apenas um loader infinito nem diga para atualizar sem diagnosticar a falha.
+
+O projeto já usa assets de áudio e modelos no Storage do ambiente de Preview, que não ficam automaticamente disponíveis no GitHub Pages. Para a distribuição pública, empacote apenas os assets de runtime realmente utilizados ou use hospedagem pública estável e autorizada. Evite adicionar arquivos grandes/desnecessários. Neste projeto foram empacotados quatro assets de runtime (música da missão, efeito de tiro, modelo animado da FEB e P-47); preserve esse conteúdo. Confirme que a build inclui os bundles, vídeo e assets corretos e que todos retornam HTTP 200 na URL pública. Não declare que o deploy foi corrigido apenas porque a build local passou.
+
+IMPLEMENTAÇÃO E ENTREGA
+
+Continue o repositório e a branch existentes; não reinicialize nem substitua o jogo anterior. Faça mudanças pequenas e estáveis, reaproveitando os sistemas existentes. Antes de editar, confira o estado do Git e atualize com segurança, sem descartar trabalho. Preserve os modelos/áudios já existentes, os testes e as decisões já aprovadas. Evite arquiteturas excessivas; priorize o básico funcional, especialmente para modos e veículos, e faça mudanças incrementais para economizar tempo e custo.
+
+Depois de implementar, execute o build, os testes e o smoke test existentes. Teste o jogo de verdade, especialmente o modo/trecho afetado, controles, carregamento dos modelos e assets, caminhos em subdiretório do GitHub Pages, mapa e comportamento das zonas. Corrija regressões encontradas. Faça checkpoint/commit no repositório canônico sem force-push e mantenha um resumo claro do que ficou pronto, do que permanece em desenvolvimento e de qualquer passo manual de configuração do GitHub Pages. Só informe que o link está funcionando após verificar no endereço público que o jogo compilado abre e que scripts/assets respondem corretamente.
+
+IMPORTANTE: preserve o título “O País que Fez a Cobra Fumar”, sua identidade brasileira e o trabalho já existente. Este é um jogo independente de “Operação 0: Fim dos Tempos”; não copie para cá conteúdo que pertence a outro projeto, exceto os itens explicitamente autorizados acima.
