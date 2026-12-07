@@ -945,7 +945,7 @@
     });
     addEventListener('keyup', e => { if (e.code === 'Tab' && NET.on) $l('lanBoard').style.display = 'none'; });
     document.addEventListener('pointerlockchange', () => {
-        if (NET.on && NET.active && !document.pointerLockElement && !NET.menu) openPause(true);
+        if (NET.on && NET.active && run && !NET.over && !document.pointerLockElement && !NET.menu) openPause(true);
     });
     addEventListener('blur', () => { if (NET.on) $l('lanBoard').style.display = 'none'; });
 
