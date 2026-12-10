@@ -12,18 +12,18 @@ python3 -m http.server 8000
 
 Depois acesse `http://localhost:8000/`. A primeira interação do jogador libera o áudio no navegador.
 
-## Modo LAN com internet local
+## Modo Online pela internet
 
-O menu inicial tem o botão **7. Modo LAN com internet local**, para partidas competitivas na mesma rede (casa, lan house, escritório), sem conta e sem servidor de jogo.
+O menu inicial tem o botão **7. Modo Online · jogar pela internet**, para partidas competitivas com amigos em qualquer conexão, sem conta, sem senha e sem servidor privado de jogo.
 
-- **Criar sala:** escolha o nome, clique em *Criar sala* e o jogo gera um **código de 4 letras** (ex.: `GSKM`). O host também escolhe um dos três mapas da campanha (Monte Castelo, Montese ou Fornovo) e todos entram no mesmo mapa.
-- **Entrar:** digite o código de 4 letras. A sala aceita **até 10 jogadores**; novas tentativas recebem *Sala cheia (10/10)*.
-- **Sala de espera:** mostra o código, o mapa, a lista numerada de P1 a P10, o ping e o aviso **“AGUARDANDO INICIALIZAÇÃO DE JOGO”**. Só o host vê o botão **▶ Iniciar partida** — ninguém salta do avião antes disso.
+- **Criar sala:** escolha o nome e clique em *Jogar online · criar sala*. Você vira automaticamente o host, sua conexão carrega a partida para os amigos e o jogo gera um **código de 4 letras** (ex.: `GSKM`). O host escolhe um dos três mapas da campanha (Monte Castelo, Montese ou Fornovo).
+- **Entrar:** digite o código de 4 letras enviado pelo host. A sala aceita **até 10 jogadores**; novas tentativas recebem *Sala cheia (10/10)*. Não há senha.
+- **Sala de espera:** mostra o código, o mapa e a lista numerada de P1 a P10. Só o host vê o botão **▶ Iniciar partida agora**; ele pode iniciar imediatamente, inclusive sozinho, sem mínimo de jogadores.
 - **Partida:** é o modo **Contra BR**: todos saltam do C-47 de paraquedas, a zona verde fecha aos poucos, as caixas e casas dão armas, colete e bazuca. O host é autoritativo (vida, dano, abates, zona e fim), então qualquer jogador pode causar e receber dano, inclusive de explosões.
 - **Durante a partida:** **Tab** mostra o placar, **Esc** (ou o botão ⏸ MENU) abre o menu da partida sem recarregar a página, e a lista de abates aparece no canto.
 - **Fim de partida:** mostra o vencedor, o placar e o botão **↻ Voltar à sala**, que devolve todos para a sala de espera — a tela inicial não reaparece e é possível jogar outra partida na hora.
 
-A rede é P2P por WebRTC (PeerJS): o servidor público serve só para o encontro inicial e depois os pacotes vão direto entre os computadores. Sem internet, abra **Servidor de sinalização** na tela do modo LAN e informe o host/porta de um servidor PeerJS na rede local (ex.: `npx peer --port 9000 --path /`). O Three.js está incluído localmente (`three.min.js`), então o jogo abre offline.
+A rede é P2P por WebRTC (PeerJS): o serviço público serve só para o encontro inicial e, depois, os pacotes vão diretamente entre os computadores. Quem cria a sala é o host e sua conexão distribui o estado da partida. O jogo precisa de internet para o modo online; o Three.js continua incluído localmente (`three.min.js`).
 
 ## Conteúdo
 

@@ -1,5 +1,5 @@
 /* =====================================================================
-   O PAÍS QUE FEZ A COBRA FUMAR — MODO LAN (CONTRA BR)
+   O PAÍS QUE FEZ A COBRA FUMAR — MODO ONLINE (CONTRA BR)
    Salas de até 10 jogadores com código de 4 letras (P2P via WebRTC).
    O HOST é autoritativo: vida, dano, mortes, abates, zona/gás e fim.
    ===================================================================== */
@@ -52,15 +52,11 @@
     const mapName = i => (typeof MAPS !== 'undefined' && MAPS[i]) ? MAPS[i].n : ('MAPA ' + (+i + 1));
 
     /* ---------------- rede ---------------- */
-    function signalOpts() {
-        const host = ($l('lanSigHost').value || '').trim();
-        if (!host) return null;
-        return { host, port: +$l('lanSigPort').value || 9000, path: '/', secure: !!$l('lanSigSecure').checked, debug: 1 };
-    }
-
+    // O PeerJS público faz apenas a sinalização inicial. Depois que entram,
+    // os jogadores trocam os dados diretamente por WebRTC: quem cria a sala
+    // hospeda a partida e sua conexão carrega o jogo para os demais.
     function newPeer(id) {
-        const o = signalOpts();
-        return o ? new Peer(id, o) : new Peer(id);
+        return new Peer(id);
     }
 
     function peerErr(e) {
@@ -308,7 +304,7 @@
     /* ---------------- HOST: partida ---------------- */
     window.lanStart = function () {
         if (NET.role !== 'host' || NET.started || !NET.peer) return;
-        if (NET.roster.length < 1) { lanMsg('AGUARDE JOGADORES ENTRAREM.'); return; }
+        if (NET.roster.length < 1) { lanMsg('A PARTIDA PODE COMEÇAR COM VOCÊ SOZINHO.'); return; }
         const seed = (Math.random() * 2147483647) | 0;
         const players = NET.roster.map(r => ({ id: r.id, name: r.name, host: r.host }));
         broadcast({ t: 'start', seed, map: NET.map, players });
@@ -520,7 +516,6 @@
 
     function checkWin(killer) {
         if (NET.role !== 'host' || NET.over) return;
-        if (NET.roster.length < 2) return;
         const alive = NET.roster.filter(r => !NET.st[r.id].dead);
         if (alive.length <= 1) {
             NET.over = true;
@@ -547,7 +542,7 @@
         $l('lanPause').style.display = 'none';
         $l('lanMenuBtn').style.display = 'none';
         const e = $l('end');
-        e.innerHTML = '<h1>' + title + '</h1><p>CONTRA BR LAN · SALA ' + NET.code + ' · ' + mapName(NET.map) + '</p>' +
+        e.innerHTML = '<h1>' + title + '</h1><p>CONTRA BR ONLINE · SALA ' + NET.code + ' · ' + mapName(NET.map) + '</p>' +
             boardHTML() +
             '<div class="lanBg"><button onclick="lanToRoom()">↻ VOLTAR À SALA</button>' +
             '<button onclick="lanLeave()" style="background:#333;border-color:#888">⏏ SAIR DA SALA</button></div>';
@@ -633,7 +628,7 @@
         objText: function () {
             const alive = NET.roster.filter(r => NET.st[r.id] && !NET.st[r.id].dead).length;
             const ping = NET.role === 'client' ? (NET.ping ? ' · ' + NET.ping + 'ms' : '') : '';
-            return 'BR LAN · SALA ' + NET.code + ' · ' + alive + '/' + NET.roster.length + ' VIVOS' + ping;
+            return 'BR ONLINE · SALA ' + NET.code + ' · ' + alive + '/' + NET.roster.length + ' VIVOS' + ping;
         },
         mm: function (c, X) {
             if (!NET.on || !NET.active) return;
@@ -852,7 +847,7 @@
             ' onclick="lanSetMap(' + i + ')">' + esc(m.n) + '</button>').join('');
         $l('lanRoomCode').textContent = NET.code || '----';
         if (NET.role === 'host') {
-            $l('lanWait').innerHTML = 'AGUARDANDO INICIALIZAÇÃO DE JOGO<span class="lanDots"><i>.</i><i>.</i><i>.</i></span><small>PRESSIONE ▶ INICIAR PARTIDA QUANDO TODOS ESTIVEREM NA SALA</small>';
+            $l('lanWait').innerHTML = 'AGUARDANDO INICIALIZAÇÃO DE JOGO<span class="lanDots"><i>.</i><i>.</i><i>.</i></span><small>INICIE QUANDO QUISER — NÃO HÁ MÍNIMO DE JOGADORES</small>';
         } else {
             $l('lanWait').innerHTML = 'AGUARDANDO INICIALIZAÇÃO DE JOGO<span class="lanDots"><i>.</i><i>.</i><i>.</i></span><small>O HOST INICIA A PARTIDA</small>';
         }
@@ -886,11 +881,6 @@
         $l('lan').style.display = 'flex';
         if (NET.peer && NET.on) { showRoom(); return; }
         showHome();
-        const adv = lsGet();
-        if (adv.sigHost) $l('lanSigHost').value = adv.sigHost;
-        if (adv.sigPort) $l('lanSigPort').value = adv.sigPort;
-        $l('lanSigSecure').checked = !!adv.sigSecure;
-        $l('lanSigHost').onchange = $l('lanSigPort').onchange = () => lsSet({ sigHost: $l('lanSigHost').value.trim(), sigPort: +$l('lanSigPort').value || 9000, sigSecure: $l('lanSigSecure').checked });
         $l('lanCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); });
         setTimeout(() => $l('lanName').focus(), 50);
     };
@@ -967,6 +957,4 @@
 
     const nm = lsGet().name;
     if (nm) { $l('lanName').value = nm; }
-    if (lsGet().sigHost) $l('lanSigHost').value = lsGet().sigHost;
-    if (lsGet().sigPort) $l('lanSigPort').value = lsGet().sigPort;
 })();
