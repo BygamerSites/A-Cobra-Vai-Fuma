@@ -170,6 +170,9 @@
             conn.on('error', onHostGone);
         });
         peer.on('error', e => {
+            // Uma das duas rotas pode falhar depois que a outra já abriu.
+            // Esse erro tardio não pode destruir o peer que está jogando.
+            if (NET.on && NET.hostConn && NET.hostConn.open) return;
             NET.busy = false; setBusy(false);
             NET.hostConn = null;
             try { peer.destroy(); } catch (_) { }
@@ -191,7 +194,9 @@
         conn.on('data', d => onHostData(conn, d));
         conn.on('close', () => onClientGone(conn));
         conn.on('error', () => onClientGone(conn));
-        setTimeout(() => { if (!conn._pid) { try { conn.close(); } catch (e) { } } }, 12000);
+        // Não encerre uma conexão sem _pid por tempo fixo: com a rota P2P
+        // alternativa o hello pode chegar depois de uma renegociação ICE.
+        // O cliente já possui timeout próprio para uma entrada que falhou.
     }
 
     function onHostData(conn, d) {
@@ -275,6 +280,7 @@
         if (!d || typeof d !== 'object') return;
         switch (d.t) {
             case 'welcome':
+                NET.reconnecting = false;
                 NET.me = d.id; NET.code = d.code; NET.map = d.map; NET.roster = d.players || [];
                 resetRoster(); NET.on = true; NET.busy = false; setBusy(false);
                 lanMsg(''); showRoom();
@@ -304,7 +310,51 @@
         }
     }
 
+    function reconnectClient(attempt) {
+        if (NET.role !== 'client' || !NET.peer || NET.active || NET.busy) return;
+        if (attempt >= 5) {
+            NET.reconnecting = false;
+            closePeer();
+            NET.on = false;
+            $l('lan').style.display = 'flex';
+            showHome();
+            lanMsg('A CONEXÃO COM O HOST FOI PERDIDA. ENTRE NOVAMENTE COM O MESMO CÓDIGO.');
+            return;
+        }
+        NET.reconnecting = true;
+        lanMsg('CONEXÃO OSCILOU. TENTANDO REENTRAR NA SALA (' + (attempt + 1) + '/5)...');
+        let conn;
+        try { conn = NET.peer.connect(PREFIX + NET.code, { reliable: true, serialization: 'json' }); }
+        catch (e) { setTimeout(() => reconnectClient(attempt + 1), 1800); return; }
+        NET.hostConn = conn;
+        let done = false;
+        const retry = () => {
+            if (done || !NET.reconnecting || NET.active) return;
+            done = true;
+            try { conn.close(); } catch (e) { }
+            setTimeout(() => reconnectClient(attempt + 1), 1800);
+        };
+        const to = setTimeout(retry, 8000);
+        conn.on('open', () => {
+            clearTimeout(to);
+            sendTo(conn, { t: 'hello', name: NET.name });
+        });
+        conn.on('data', onClientData);
+        conn.on('close', retry);
+        conn.on('error', retry);
+    }
+
     function onHostGone() {
+        // Uma queda curta do DataChannel não deve expulsar o convidado da
+        // sala. O host continua vivo; reabra apenas o enlace P2P e preserve
+        // o código/nome da sala. Durante a partida, mantém-se a mensagem
+        // original porque não é seguro entrar no meio de uma partida.
+        if (NET.role === 'client' && !NET.active && NET.peer && !NET.reconnecting) {
+            NET.on = false;
+            NET.hostConn = null;
+            setTimeout(() => reconnectClient(0), 700);
+            return;
+        }
         if (!NET.on && !NET.active) return;
         NET.on = false; NET.active = false; NET.started = false;
         lanCleanup();
@@ -797,6 +847,7 @@
     };
 
     window.lanLeave = function (silent) {
+        NET.reconnecting = false;
         closePeer();
         NET.on = false; NET.active = false; NET.started = false; NET.busy = false;
         NET.roster = []; NET.st = {}; NET.remotes.clear(); NET.me = 0;
@@ -954,7 +1005,9 @@
     });
     addEventListener('blur', () => { if (NET.on) $l('lanBoard').style.display = 'none'; });
 
-    setInterval(() => { if (NET.on && NET.active && NET.role === 'client') sendHost({ t: 'ping', ts: now() }); }, 3000);
+    // Mantém o DataChannel vivo também enquanto a sala aguarda o host.
+    // Algumas redes/NAT encerram canais ociosos depois de alguns segundos.
+    setInterval(() => { if (NET.on && NET.role === 'client') sendHost({ t: 'ping', ts: now() }); }, 3000);
     addEventListener('pagehide', () => { try { if (NET.peer) NET.peer.destroy(); } catch (e) { } });
 
     NET.debug = {

@@ -52,7 +52,7 @@
         try {
             client = window.mqtt.connect(url, {
                 clientId: 'cv' + Math.random().toString(16).slice(2, 10),
-                clean: true, keepalive: 30, reconnectPeriod: 0, connectTimeout: 8000, protocolVersion: 4
+                clean: true, keepalive: 20, reconnectPeriod: 3000, connectTimeout: 8000, protocolVersion: 4
             });
         } catch (e) { return this._broker(i + 1); }
         this._mqtt = client;
@@ -75,7 +75,13 @@
             self._emit('open', self.id);
         });
         client.on('error', next);
-        client.on('close', () => { if (self.open && !self._dead) { self.open = false; self._emit('disconnected'); } });
+        // O broker é usado apenas para sinalização. Se a sessão MQTT cair,
+        // o WebRTC já estabelecido deve continuar intacto; mqtt.js reconecta
+        // sozinho e a inscrição é refeita no próximo evento connect.
+        client.on('close', () => {
+            if (self._dead) return;
+            self._topic = null;
+        });
     };
 
     BridgePeer.prototype._sub = function (room) {
