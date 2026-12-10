@@ -385,8 +385,16 @@ addEventListener('touchend',e=>{for(const t of e.changedTouches){const o=tp[t.id
 (()=>{
   const w=document.documentElement;
   const enter=()=>{try{if(!document.fullscreenElement&&w.requestFullscreen){const q=w.requestFullscreen();if(q&&q.catch)q.catch(()=>{})}}catch(e){}};
-  const intro=document.getElementById('vw');
-  if(intro) intro.addEventListener('click',enter,{capture:true});
+  // No celular, cada toque é uma nova oportunidade autorizada pelo usuário
+  // para entrar em tela cheia. Em desktop, preserva-se o comportamento atual.
+  const mobile=()=>matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if(mobile()){
+    document.addEventListener('touchstart',enter,{capture:true,passive:true});
+    document.addEventListener('click',enter,{capture:true});
+  }else{
+    const intro=document.getElementById('vw');
+    if(intro) intro.addEventListener('click',enter,{capture:true});
+  }
 })();
 
 let CPDONE=0,two=0,NPK=null,PKY=0,wt=0,AL=[],CP=[],PINS=null,PI=0,PN=[];const GM=mt('#141414','#2a2a2a',1,1,8),GG=mt('#3b4a26','#2a3819',1,1,8);
