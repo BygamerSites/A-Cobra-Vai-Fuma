@@ -56,14 +56,18 @@
     // os jogadores trocam os dados diretamente por WebRTC: quem cria a sala
     // hospeda a partida e sua conexão carrega o jogo para os demais.
     function newPeer(id) {
+        // Duas rotas em paralelo (PeerJS + sinalização alternativa): a que
+        // abrir primeiro atende a sala, então bloqueios de rede não impedem jogar.
+        if (window.makeSmartPeer) return window.makeSmartPeer(id);
         return new Peer(id);
     }
 
     function peerErr(e) {
         const t = e && e.type ? e.type : 'network';
-        if (t === 'peer-unavailable') return 'SALA NÃO ENCONTRADA. CONFIRA O CÓDIGO.';
+        if (t === 'peer-unavailable') return 'SALA NÃO ENCONTRADA. CONFIRA O CÓDIGO COM O HOST.';
         if (t === 'unavailable-id') return 'CÓDIGO JÁ EM USO. TENTE NOVAMENTE.';
-        if (t === 'network' || t === 'server-error') return 'SEM CONEXÃO COM O SERVIDOR DE SALAS. VERIFIQUE A INTERNET OU O SERVIDOR LOCAL.';
+        if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed')
+            return 'NÃO FOI POSSÍVEL ABRIR A CONEXÃO. DESATIVE VPN/ADBLOCK, TROQUE DE REDE (WI-FI × DADOS) E TENTE DE NOVO.';
         if (t === 'browser-incompatible') return 'NAVEGADOR SEM SUPORTE A WEBRTC.';
         return 'ERRO DE REDE (' + t + ').';
     }
@@ -149,7 +153,18 @@
             const to = setTimeout(() => {
                 if (!conn.open) { NET.busy = false; setBusy(false); lanMsg('SALA NÃO ENCONTRADA. CONFIRA O CÓDIGO E A CONEXÃO.'); }
             }, 14000);
-            conn.on('open', () => { clearTimeout(to); sendTo(conn, { t: 'hello', name }); });
+            conn.on('open', () => {
+                clearTimeout(to);
+                sendTo(conn, { t: 'hello', name });
+                // se o host não confirmar a entrada, avisa em vez de deixar parado
+                setTimeout(() => {
+                    if (!NET.on && NET.busy) {
+                        NET.busy = false; setBusy(false);
+                        try { conn.close(); } catch (e) { }
+                        lanMsg('O HOST NÃO CONFIRMOU A ENTRADA. PEÇA O CÓDIGO NOVAMENTE E TENTE DE NOVO.');
+                    }
+                }, 12000);
+            });
             conn.on('data', onClientData);
             conn.on('close', onHostGone);
             conn.on('error', onHostGone);

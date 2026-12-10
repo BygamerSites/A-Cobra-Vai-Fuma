@@ -23,7 +23,7 @@ O menu inicial tem o botão **7. Modo Online · jogar pela internet**, para part
 - **Durante a partida:** **Tab** mostra o placar, **Esc** (ou o botão ⏸ MENU) abre o menu da partida sem recarregar a página, e a lista de abates aparece no canto.
 - **Fim de partida:** mostra o vencedor, o placar e o botão **↻ Voltar à sala**, que devolve todos para a sala de espera — a tela inicial não reaparece e é possível jogar outra partida na hora.
 
-A rede é P2P por WebRTC (PeerJS): o serviço público serve só para o encontro inicial e, depois, os pacotes vão diretamente entre os computadores. Quem cria a sala é o host e sua conexão distribui o estado da partida. O jogo precisa de internet para o modo online; o Three.js continua incluído localmente (`three.min.js`).
+A rede é P2P por WebRTC com duas rotas de sinalização em paralelo (PeerJS e um serviço de mensagens público, em `peerFallback.js`); a primeira que abrir atende a sala, então redes que bloqueiam o PeerJS continuam jogando. Depois do encontro inicial, os dados vão direto entre os navegadores. A rede é P2P por WebRTC (PeerJS): o serviço público serve só para o encontro inicial e, depois, os pacotes vão diretamente entre os computadores. Quem cria a sala é o host e sua conexão distribui o estado da partida. O jogo precisa de internet para o modo online; o Three.js continua incluído localmente (`three.min.js`).
 
 ## Conteúdo
 

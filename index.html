@@ -408,4 +408,4 @@ function drawPM(){requestAnimationFrame(drawPM);if(!PINS||$('cut').style.display
   if(u>=1){x.font='bold 13px Courier New';const w=x.measureText(q[0]).width+10,lx=Math.min(px+12,W-w-4);x.fillStyle='rgba(30,20,10,.85)';x.fillRect(lx,py-22,w,20);x.fillStyle='#ffd166';x.fillText(q[0],lx+5,py-8);x.strokeStyle='#d62828';x.lineWidth=2;x.beginPath();x.arc(px,py,12,0,6.3);x.stroke()}}
  x.strokeStyle='#5a4630';x.lineWidth=6;x.strokeRect(0,0,W,H)}
 requestAnimationFrame(drawPM);
-</script><script src="peerjs.min.js"></script><script src="lan2.js"></script></body></html>
+</script><script src="peerjs.min.js"></script><script src="mqtt.min.js"></script><script src="peerFallback.js"></script><script src="lan2.js"></script></body></html>
