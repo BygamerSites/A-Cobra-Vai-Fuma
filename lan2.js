@@ -230,6 +230,22 @@
                 break;
             }
             case 'hit': hostDamage(+d.v, Math.min(220, +d.d || 0), id); break;
+            case 'vehhit': {
+                if (!NET.active || !Number.isInteger(+d.id) || !isFinite(+d.d) || +d.d <= 0) break;
+                const state = window.applyVehicleDamageLocal && window.applyVehicleDamageLocal(+d.id, Math.min(350, +d.d));
+                if (state) broadcast({ t: 'veh', ...state });
+                break;
+            }
+            case 'vehcrash': {
+                if (!NET.active || !Number.isInteger(+d.id)) break;
+                const vid = +d.id;
+                const occupants = NET.roster.filter(r => r.id !== NET.me && NET.st[r.id] && NET.st[r.id].last && +NET.st[r.id].last[10] === vid).map(r => r.id);
+                const state = window.applyVehicleCrashLocal && window.applyVehicleCrashLocal(vid);
+                if (!state) break;
+                broadcast({ t: 'vehcrashstate', ...state });
+                if (state.k === 'plane') occupants.forEach(pid => hostDamage(pid, 300, 0));
+                break;
+            }
             case 'splash': applySplashHost(+d.x, +d.y, +d.z, +d.r, +d.d); break;
             case 'dead': {
                 const s = NET.st[id];
@@ -297,6 +313,8 @@
             case 'rs':
                 if (Array.isArray(d.a)) d.a.forEach(a => { if (a[0] !== NET.me) applyRemote(a); });
                 break;
+            case 'veh': if (window.applyVehicleStateRemote) window.applyVehicleStateRemote(d); break;
+            case 'vehcrashstate': if (window.applyVehicleCrashRemote) window.applyVehicleCrashRemote(d); break;
             case 'hp': applyHp(d); break;
             case 'gas': NET.gas = d; break;
             case 'over':
@@ -709,6 +727,32 @@
     window.LAN = {
         on: () => NET.on && NET.active,
         client: () => NET.on && NET.role === 'client',
+        vehicleDamage: function (v, dmg) {
+            if (!NET.on || !NET.active || !v || !Number.isInteger(+v.nid) || !isFinite(+dmg) || +dmg <= 0) return false;
+            const id = +v.nid;
+            if (NET.role === 'client') { sendHost({ t: 'vehhit', id, d: r2(Math.min(350, +dmg)) }); return true; }
+            if (NET.role === 'host') {
+                const state = window.applyVehicleDamageLocal && window.applyVehicleDamageLocal(id, Math.min(350, +dmg));
+                if (state) broadcast({ t: 'veh', ...state });
+                return true;
+            }
+            return false;
+        },
+        vehicleCrash: function (v) {
+            if (!NET.on || !NET.active || !v || !Number.isInteger(+v.nid)) return false;
+            const id = +v.nid;
+            if (NET.role === 'client') { sendHost({ t: 'vehcrash', id }); return true; }
+            if (NET.role === 'host') {
+                const occupants = NET.roster.filter(r => r.id !== NET.me && NET.st[r.id] && NET.st[r.id].last && +NET.st[r.id].last[10] === id).map(r => r.id);
+                const state = window.applyVehicleCrashLocal && window.applyVehicleCrashLocal(id);
+                if (state) {
+                    broadcast({ t: 'vehcrashstate', ...state });
+                    if (state.k === 'plane') occupants.forEach(pid => hostDamage(pid, 300, 0));
+                }
+                return true;
+            }
+            return false;
+        },
         blocked: () => NET.menu || (NET.on && !NET.active),
         spawnZ: () => spawnZ(NET.me || 1),
         target: (o, d, bd) => (NET.on && NET.active) ? lanTarget(o, d, bd) : null,
