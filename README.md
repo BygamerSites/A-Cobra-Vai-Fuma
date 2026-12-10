@@ -27,7 +27,7 @@ A rede é P2P por WebRTC (PeerJS): o serviço público serve só para o encontro
 
 ## Conteúdo
 
-- `index.html`: jogo completo em Three.js, mapas, HUD, campanhas, regras de ilha e referências a áudio.
+- `index.html`: jogo completo em Three.js, mapas, HUD, campanhas, regras de ilha e referências a áudio. A tela inicial toca duas aberturas em sequência: a embutida na página e `intro2.mp4`.
 - `audio/`: 24 arquivos originais preservados, mais 7 efeitos novos e 4 narrações pt-BR.
 - `AUDIO.md`: relação dos eventos de jogo e dos arquivos associados.
 
