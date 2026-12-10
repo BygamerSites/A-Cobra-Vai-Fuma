@@ -458,7 +458,7 @@
         const r = {
             id: entry.id, name: entry.name, color: col, body, canopy, tag,
             x: -ISLAND_R - 45, y: 110, z: z0, tx: -ISLAND_R - 45, ty: 110, tz: z0,
-            yaw: 0, tyaw: 0, code: 3, dead: false, bob: 0, lx: 0, lz: 0
+            yaw: 0, tyaw: 0, code: 3, dead: false, vehicle: -1, vehicleType: '', bob: 0, lx: 0, lz: 0
         };
         body.rotation.y = Math.PI;
         NET.remotes.set(entry.id, r);
@@ -478,6 +478,22 @@
         r.tx = +a[1]; r.ty = +a[2]; r.tz = +a[3]; r.tyaw = +a[4];
         r.code = +a[6] || 0;
         r.dead = !!+a[7];
+        r.vehicle = Number.isFinite(+a[10]) ? +a[10] : -1;
+        r.vehicleType = a[11] || '';
+        if (r.vehicle >= 0) syncRemoteVehicle(a);
+    }
+
+    function syncRemoteVehicle(a) {
+        if (typeof VH === 'undefined') return;
+        const v = VH.find(x => x.nid === +a[10]);
+        if (!v || !v.g || (p && p.veh === v)) return;
+        // Todos os mapas são construídos com a mesma seed; o nid aponta para
+        // o mesmo modelo local de carro, tanque ou avião em cada navegador.
+        if (a[11] && v.k !== a[11]) return;
+        v.g.position.set(+a[12] || 0, +a[13] || 0, +a[14] || 0);
+        v.g.rotation.y = +a[15] || 0;
+        if (v.k === 'plane') v.g.rotation.x = +a[16] || 0;
+        v.h = +a[15] || 0; v.y = +a[13] || 0; v.sp = +a[17] || 0; v.pt = +a[16] || 0;
     }
 
     function updateRemote(r, dt) {
@@ -493,7 +509,8 @@
         r.lx = r.x; r.lz = r.z;
         r.bob += Math.min(moved, 1) * 2.4;
         const inPlane = r.code === 3;
-        r.body.visible = !r.dead && !inPlane;
+        const inVehicle = r.vehicle >= 0 && !inPlane;
+        r.body.visible = !r.dead && !inPlane && !inVehicle;
         r.body.position.set(r.x, r.y, r.z);
         r.body.rotation.y = r.yaw + Math.PI;
         if (r.body.L) {
@@ -501,16 +518,21 @@
             r.body.L.rotation.x = sw;
             r.body.Rr.rotation.x = -sw;
         }
-        r.canopy.visible = !r.dead && !inPlane && r.code === 1;
+        r.canopy.visible = !r.dead && !inPlane && !inVehicle && r.code === 1;
         r.canopy.position.set(r.x, r.y, r.z);
-        r.tag.visible = !r.dead && !inPlane;
+        r.tag.visible = !r.dead && !inPlane && !inVehicle;
         r.tag.position.set(r.x, r.y + 3.05, r.z);
     }
 
     /* ---------------- ESTADO / DANO ---------------- */
     function myState() {
         const code = p.dead ? 4 : p.st === 'plane' ? 3 : p.st === 'fall' ? (p.vy > -8 ? 1 : 2) : 0;
-        return [NET.me, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), r2(p.pit), code, p.dead ? 1 : 0, Math.round(p.ar || 0), Math.round(p.hp)];
+        const v = p.veh;
+        const vp = v && v.g ? v.g.position : null;
+        return [NET.me, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), r2(p.pit), code, p.dead ? 1 : 0,
+            Math.round(p.ar || 0), Math.round(p.hp), v ? (v.nid == null ? -1 : v.nid) : -1,
+            v ? v.k : '', vp ? r2(vp.x) : 0, vp ? r2(vp.y) : 0, vp ? r2(vp.z) : 0,
+            v ? r2(v.h != null ? v.h : v.g.rotation.y) : 0, v ? r2(v.pt || 0) : 0, v ? r2(v.sp || 0) : 0];
     }
 
     function relayStates() {
